@@ -64,14 +64,16 @@ public abstract class RawStatisticsRepositoryJdbcImpl implements RawStatisticsRe
             con = jdbcTxManager.getConnection();
             ps = con.prepareStatement(sqlStatement, Statement.RETURN_GENERATED_KEYS);
 
-            ps.setString(1, rawStatistics.getAccessPointIdentifier().toString());
-            ps.setTimestamp(2, new Timestamp(rawStatistics.getDate().getTime()));
-            ps.setString(3, rawStatistics.getDirection().toString());
-            ps.setString(4, rawStatistics.getSender().getIdentifier());
-            ps.setString(5, rawStatistics.getReceiver().getIdentifier());
-            ps.setString(6, rawStatistics.getDocumentTypeIdentifier().toString());
-            ps.setString(7, rawStatistics.getProcessIdentifier().toString());
-            ps.setString(8, rawStatistics.getChannelId() == null ? null : rawStatistics.getChannelId().stringValue());
+            ps.setString(1, rawStatistics.getSendingAccessPointIdentifier() == null ? null : rawStatistics.getSendingAccessPointIdentifier().toString());
+            ps.setString(2, rawStatistics.getReceivingAccessPointIdentifier() == null ? null : rawStatistics.getReceivingAccessPointIdentifier().toString());
+            ps.setString(3, rawStatistics.getDate().toString());
+            ps.setString(4, rawStatistics.getDirection().toString());
+            ps.setString(5, rawStatistics.getSender().getIdentifier());
+            ps.setString(6, rawStatistics.getReceiver().getIdentifier());
+            ps.setString(7, rawStatistics.getDocumentTypeIdentifier().toString());
+            ps.setString(8, rawStatistics.getProcessIdentifier().toString());
+            ps.setString(9, rawStatistics.getChannelId() == null ? null : rawStatistics.getChannelId().stringValue());
+            ps.setString(10, rawStatistics.getSendingEndUserCountryCode().toString());
 
             ps.executeUpdate();
             ResultSet rs = ps.getGeneratedKeys();

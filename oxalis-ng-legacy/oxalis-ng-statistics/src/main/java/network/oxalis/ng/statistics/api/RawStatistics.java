@@ -28,6 +28,7 @@ import network.oxalis.vefa.peppol.common.model.DocumentTypeIdentifier;
 import network.oxalis.vefa.peppol.common.model.ParticipantIdentifier;
 import network.oxalis.vefa.peppol.common.model.ProcessIdentifier;
 
+import java.time.Instant;
 import java.util.Date;
 
 /**
@@ -41,9 +42,11 @@ public interface RawStatistics {
 
     Direction getDirection();
 
-    Date getDate();
+    Instant getDate();
 
-    AccessPointIdentifier getAccessPointIdentifier();
+    AccessPointIdentifier getSendingAccessPointIdentifier();
+
+    AccessPointIdentifier getReceivingAccessPointIdentifier();
 
     DocumentTypeIdentifier getDocumentTypeIdentifier();
 
@@ -51,4 +54,7 @@ public interface RawStatistics {
 
     ProcessIdentifier getProcessIdentifier();
 
+    CountryCode getSendingEndUserCountryCode();
+
+    CountryCode getReceivingEndUserCountryCode();
 }

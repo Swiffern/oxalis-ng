@@ -49,6 +49,8 @@ import java.nio.charset.StandardCharsets;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+import network.oxalis.ng.statistics.api.CountryCode;
+
 /**
  * Tests the MySQL implementation
  *
@@ -82,13 +84,15 @@ public class RawStatisticsRepositoryMySqlMockTest {
         assertTrue(repository instanceof RawStatisticsRepositoryMySqlImpl);
 
         DefaultRawStatistics rawStatistics = new DefaultRawStatistics.RawStatisticsBuilder()
-                .accessPointIdentifier(new AccessPointIdentifier("AP_SendRegning"))
+                .sendingAccessPointIdentifier(new AccessPointIdentifier("AP_SendRegning"))
+                .receivingAccessPointIdentifier(new AccessPointIdentifier("AP_Duett"))
                 .outbound()
                 .sender(ParticipantIdentifier.of("9908:810017902"))
                 .receiver(ParticipantIdentifier.of("9908:810017902"))
                 .channel(new ChannelId("CH01"))
                 .documentType(PeppolDocumentTypeIdAcronym.INVOICE.toVefa())
                 .profile(PeppolProcessTypeIdAcronym.INVOICE_ONLY.toVefa())
+                .sendingEndUserCountryCode(new CountryCode("NO"))
                 .build();
         repository.persist(rawStatistics);
     }

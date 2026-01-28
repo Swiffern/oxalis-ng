@@ -55,14 +55,16 @@ public class RawStatisticsRepositoryOracleImpl extends RawStatisticsRepositoryJd
 
             // Oracle does not support Statement.RETURN_GENERATED_KEYS, so return the trigger generated "id" column
             ps = con.prepareStatement(sqlStatement, new String[]{"id"});
-            ps.setString(1, rawStatistics.getAccessPointIdentifier().toString());
-            ps.setTimestamp(2, new Timestamp(rawStatistics.getDate().getTime()));
-            ps.setString(3, rawStatistics.getDirection().toString());
-            ps.setString(4, rawStatistics.getSender().getIdentifier());
-            ps.setString(5, rawStatistics.getReceiver().getIdentifier());
-            ps.setString(6, rawStatistics.getDocumentTypeIdentifier().toString());
-            ps.setString(7, rawStatistics.getProcessIdentifier().toString());
-            ps.setString(8, rawStatistics.getChannelId() == null ? null : rawStatistics.getChannelId().stringValue());
+            ps.setString(1, rawStatistics.getSendingAccessPointIdentifier().toString());
+            ps.setString(2, rawStatistics.getReceivingAccessPointIdentifier().toString());
+            ps.setTimestamp(3, Timestamp.from(rawStatistics.getDate()));
+            ps.setString(4, rawStatistics.getDirection().toString());
+            ps.setString(5, rawStatistics.getSender().getIdentifier());
+            ps.setString(6, rawStatistics.getReceiver().getIdentifier());
+            ps.setString(7, rawStatistics.getDocumentTypeIdentifier().toString());
+            ps.setString(8, rawStatistics.getProcessIdentifier().toString());
+            ps.setString(9, rawStatistics.getChannelId() == null ? null : rawStatistics.getChannelId().stringValue());
+            ps.setString(10, rawStatistics.getSendingEndUserCountryCode().toString());
 
             ps.executeUpdate();
             ResultSet rs = ps.getGeneratedKeys();

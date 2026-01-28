@@ -45,8 +45,8 @@ public class RawStatisticsRepositoryMsSqlImpl extends RawStatisticsRepositoryJdb
      * Composes the SQL query to persist raw statistics into the DBMS.
      */
     String getPersistSqlQueryText() {
-        return String.format("INSERT INTO %s (ap, tstamp,  direction, sender, receiver, doc_type, profile, channel) " +
-                "values(?,?,?,?,?,?,?,?)", RawStatisticsRepositoryJdbcImpl.RAW_STATS_TABLE_NAME);
+        return String.format("INSERT INTO %s (sending_provider_id, receiving_provider_id, timestamp, direction, sending_end_user, receiving_end_user, document_id, process_id, transport_protocol, sending_end_user_country_code) " +
+                "values(?,?,?,?,?,?,?,?,?,?)", RawStatisticsRepositoryJdbcImpl.RAW_STATS_TABLE_NAME);
     }
 
     /**

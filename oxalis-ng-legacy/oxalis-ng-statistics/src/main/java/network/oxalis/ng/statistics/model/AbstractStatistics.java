@@ -25,10 +25,12 @@ package network.oxalis.ng.statistics.model;
 import network.oxalis.ng.api.model.AccessPointIdentifier;
 import network.oxalis.ng.api.model.Direction;
 import network.oxalis.ng.statistics.api.ChannelId;
+import network.oxalis.ng.statistics.api.CountryCode;
 import network.oxalis.ng.statistics.api.RawStatistics;
 import network.oxalis.vefa.peppol.common.model.DocumentTypeIdentifier;
 import network.oxalis.vefa.peppol.common.model.ProcessIdentifier;
 
+import java.time.Instant;
 import java.util.Date;
 
 /**
@@ -40,9 +42,11 @@ import java.util.Date;
  */
 abstract class AbstractStatistics implements RawStatistics {
 
-    AccessPointIdentifier accessPointIdentifier;
+    AccessPointIdentifier sendingAccessPointIdentifier;
 
-    Date date;
+    AccessPointIdentifier receivingAccessPointIdentifier;
+
+    Instant date;
 
     Direction direction;
 
@@ -52,25 +56,36 @@ abstract class AbstractStatistics implements RawStatistics {
 
     ProcessIdentifier processIdentifier;
 
+    CountryCode sendingEndUserCountryCode;
+
+    CountryCode receivingEndUserCountryCode;
+
     AbstractStatistics(AbstractBuilder abstractBuilder) {
         this.processIdentifier = abstractBuilder.peppolProcessTypeId;
         this.peppolDocumentTypeId = abstractBuilder.peppolDocumentTypeId;
-        this.accessPointIdentifier = abstractBuilder.accessPointIdentifier;
+        this.sendingAccessPointIdentifier = abstractBuilder.sendingAccessPointIdentifier;
+        this.receivingAccessPointIdentifier = abstractBuilder.receivingAccessPointIdentifier;
         this.date = abstractBuilder.date;
         this.direction = abstractBuilder.direction;
         this.channelId = abstractBuilder.channelId;
+        this.sendingEndUserCountryCode = abstractBuilder.sendingEndUserCountryCode;
+        this.receivingEndUserCountryCode = abstractBuilder.receivingEndUserCountryCode;
     }
 
     public Direction getDirection() {
         return direction;
     }
 
-    public Date getDate() {
+    public Instant getDate() {
         return date;
     }
 
-    public AccessPointIdentifier getAccessPointIdentifier() {
-        return accessPointIdentifier;
+    public AccessPointIdentifier getSendingAccessPointIdentifier() {
+        return sendingAccessPointIdentifier;
+    }
+
+    public AccessPointIdentifier getReceivingAccessPointIdentifier() {
+        return receivingAccessPointIdentifier;
     }
 
     public DocumentTypeIdentifier getDocumentTypeIdentifier() {
@@ -85,11 +100,17 @@ abstract class AbstractStatistics implements RawStatistics {
         return processIdentifier;
     }
 
+    public CountryCode getSendingEndUserCountryCode() { return sendingEndUserCountryCode; }
+
+    public CountryCode getReceivingEndUserCountryCode() { return  receivingEndUserCountryCode; }
+
     protected static abstract class AbstractBuilder<T extends AbstractBuilder, B> {
 
-        AccessPointIdentifier accessPointIdentifier;
+        AccessPointIdentifier sendingAccessPointIdentifier;
 
-        Date date = new Date();
+        AccessPointIdentifier receivingAccessPointIdentifier;
+
+        Instant date = Instant.now();
 
         Direction direction;
 
@@ -99,16 +120,24 @@ abstract class AbstractStatistics implements RawStatistics {
 
         ChannelId channelId;
 
-        public T date(Date dt) {
+        CountryCode sendingEndUserCountryCode;
+
+        CountryCode receivingEndUserCountryCode;
+
+        public T date(Instant dt) {
             this.date = dt;
             return getThis();
         }
 
-        public T accessPointIdentifier(AccessPointIdentifier accessPointIdentifier) {
-            this.accessPointIdentifier = accessPointIdentifier;
+        public T sendingAccessPointIdentifier(AccessPointIdentifier accessPointIdentifier) {
+            this.sendingAccessPointIdentifier = accessPointIdentifier;
             return getThis();
         }
 
+        public T receivingAccessPointIdentifier(AccessPointIdentifier accessPointIdentifier) {
+            this.receivingAccessPointIdentifier = accessPointIdentifier;
+            return getThis();
+        }
 
         public T direction(Direction direction) {
             this.direction = direction;
@@ -140,14 +169,28 @@ abstract class AbstractStatistics implements RawStatistics {
             return getThis();
         }
 
+        public T sendingEndUserCountryCode(CountryCode countryCode) {
+            this.sendingEndUserCountryCode = countryCode;
+            return getThis();
+        }
+
+        public T receivingEndUserCountryCode(CountryCode countryCode) {
+            this.receivingEndUserCountryCode = countryCode;
+            return getThis();
+        }
+
         protected void checkRequiredFields() {
 
             if (direction == null) {
                 throw new IllegalStateException("Must specify the direction of the message");
             }
 
-            if (accessPointIdentifier == null) {
-                throw new IllegalStateException("Identity of access point required");
+            if (direction.toString().equals("IN") && sendingAccessPointIdentifier == null) {
+                throw new IllegalStateException("Identity of sending access point required");
+            }
+
+            if (direction.toString().equals("OUT") && receivingAccessPointIdentifier == null) {
+                throw new IllegalStateException("Identity of receiving access point required");
             }
 
             if (peppolDocumentTypeId == null) {
@@ -159,6 +202,10 @@ abstract class AbstractStatistics implements RawStatistics {
 
             if (date == null) {
                 throw new IllegalStateException("Date (period) required");
+            }
+
+            if(sendingEndUserCountryCode == null) {
+                throw  new IllegalStateException("Country code of sending end user required");
             }
         }
 

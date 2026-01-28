@@ -39,11 +39,20 @@ import network.oxalis.ng.commons.tracing.Traceable;
 import network.oxalis.ng.statistics.api.ChannelId;
 import network.oxalis.ng.statistics.api.RawStatisticsRepository;
 import network.oxalis.ng.statistics.model.DefaultRawStatistics;
+import network.oxalis.ng.statistics.api.CountryCode;
+import network.oxalis.vefa.peppol.common.model.C1CountryIdentifier;
+
+//import javax.inject.Inject;
+//import javax.inject.Singleton;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.util.Date;
+import java.util.TimeZone;
 
 @Slf4j
 @Singleton
 @Type("default")
-class DefaultStatisticsService extends Traceable implements StatisticsService {
+public class DefaultStatisticsService extends Traceable implements StatisticsService {
 
     private final RawStatisticsRepository rawStatisticsRepository;
 
@@ -61,15 +70,24 @@ class DefaultStatisticsService extends Traceable implements StatisticsService {
             String receivingAccessPointCommonName = transmissionRequest.getEndpoint().getCertificate() != null ? CertificateUtils
                     .extractCommonName(transmissionRequest.getEndpoint().getCertificate()) : "";
 
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+            String formattedDate = dateFormat.format(transmissionResponse.getTimestamp());
+
+            C1CountryIdentifier senderCountry = transmissionResponse.getHeader().getC1CountryIdentifier();
+
             DefaultRawStatistics rawStatistics = new DefaultRawStatistics.RawStatisticsBuilder()
-                    .accessPointIdentifier(new AccessPointIdentifier(receivingAccessPointCommonName))
+                    .receivingAccessPointIdentifier(new AccessPointIdentifier(receivingAccessPointCommonName))
+                    //.sendingAccessPointIdentifier() // TODO: Find ID of sending accesspoint
                     .direction(Direction.OUT)
                     .documentType(transmissionResponse.getHeader().getDocumentType())
                     .sender(transmissionResponse.getHeader().getSender())
                     .receiver(transmissionResponse.getHeader().getReceiver())
                     .profile(transmissionResponse.getHeader().getProcess())
                     .channel(new ChannelId(protocolName))
-                    .date(transmissionResponse.getTimestamp())  // Time stamp of reception of the receipt
+                    //.date(transmissionResponse.getTimestamp())  // Time stamp of reception of the receipt
+                    .date(Instant.parse(formattedDate))
+                    .sendingEndUserCountryCode(new CountryCode(senderCountry.toString()))
                     .build();
 
             rawStatisticsRepository.persist(rawStatistics);
@@ -87,15 +105,23 @@ class DefaultStatisticsService extends Traceable implements StatisticsService {
         try {
             String protocolName = inboundMetadata.getProtocol().getIdentifier();
             String sendingAccessPointCommonName = CertificateUtils.extractCommonName(inboundMetadata.getCertificate());
+            C1CountryIdentifier senderCountry = inboundMetadata.getHeader().getC1CountryIdentifier();
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+            String formattedDate = dateFormat.format(inboundMetadata.getTimestamp());
 
             DefaultRawStatistics rawStatistics = new DefaultRawStatistics.RawStatisticsBuilder()
-                    .accessPointIdentifier(new AccessPointIdentifier(sendingAccessPointCommonName))
+                    .sendingAccessPointIdentifier(new AccessPointIdentifier(sendingAccessPointCommonName))
+                    //.receivingAccessPointIdentifier() // TODO: Find ID of receiving accesspoint
                     .direction(Direction.IN)
                     .documentType(inboundMetadata.getHeader().getDocumentType())
                     .sender(inboundMetadata.getHeader().getSender())
                     .receiver(inboundMetadata.getHeader().getReceiver())
                     .profile(inboundMetadata.getHeader().getProcess())
                     .channel(new ChannelId(protocolName))
+                    .date(Instant.parse(formattedDate))
+                    .sendingEndUserCountryCode(new CountryCode(senderCountry.toString()))
                     .build();
 
             rawStatisticsRepository.persist(rawStatistics);
